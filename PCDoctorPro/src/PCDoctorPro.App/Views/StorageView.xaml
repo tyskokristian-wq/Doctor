@@ -1,0 +1,46 @@
+<UserControl x:Class="PCDoctorPro.App.Views.StorageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <TextBlock Text="{Binding Title}" Style="{StaticResource H1}"/>
+    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource MutedText}" Margin="0,0,0,12"/>
+    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+      <TextBlock Text="Drive: " VerticalAlignment="Center" Style="{StaticResource MutedText}"/>
+      <ComboBox ItemsSource="{Binding Drives}" SelectedItem="{Binding SelectedDrive}" DisplayMemberPath="Model" MinWidth="340"/>
+      <Button Content="{StaticResource Refresh}" Command="{Binding RefreshCommand}" Margin="12,0,0,0"/>
+    </StackPanel>
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Border Style="{StaticResource Card}" Margin="0,0,6,12">
+        <StackPanel>
+          <TextBlock Text="Health &amp; info" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
+          <ItemsControl ItemsSource="{Binding InfoItems}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid Margin="0,3">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Caption}" Style="{StaticResource MutedText}"/>
+                  <TextBlock Grid.Column="1" Text="{Binding Value}" FontWeight="SemiBold" TextAlignment="Right"/>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,0,12">
+        <StackPanel>
+          <TextBlock Text="SMART attributes" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
+          <DataGrid ItemsSource="{Binding Attributes}" AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="420">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+              <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
+              <DataGridTextColumn Header="Cur" Binding="{Binding Current}" Width="50"/>
+              <DataGridTextColumn Header="Raw" Binding="{Binding RawValue}" Width="130"/>
+            </DataGrid.Columns>
+          </DataGrid>
+          <TextBlock Text="Vendor-specific raw values are shown without universal interpretation." Style="{StaticResource MutedText}" FontSize="11" Margin="0,6,0,0"/>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </StackPanel>
+</UserControl>

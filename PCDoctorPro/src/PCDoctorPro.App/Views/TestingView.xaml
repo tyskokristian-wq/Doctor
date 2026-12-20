@@ -1,0 +1,46 @@
+<UserControl x:Class="PCDoctorPro.App.Views.TestingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <TextBlock Text="{StaticResource NavTesting}" Style="{StaticResource H1}" Margin="0,0,0,12"/>
+    <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+      <StackPanel>
+        <TextBlock Text="Test plans" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
+        <WrapPanel>
+          <Button Content="{StaticResource QuickCheck}" Style="{StaticResource PrimaryButton}" Command="{Binding QuickCheckCommand}" Margin="0,0,8,8" ToolTip="1–3 min: sensors, SMART, short CPU/RAM checks"/>
+          <Button Content="{StaticResource FullDiagnostics}" Style="{StaticResource SecondaryButton}" Command="{Binding FullDiagnosticsCommand}" Margin="0,0,8,8" ToolTip="15–30 min: CPU, GPU, RAM, storage, cooling"/>
+          <Button Content="Run custom" Style="{StaticResource SecondaryButton}" Command="{Binding CustomCommand}" Margin="0,0,8,8"/>
+          <Button Content="{StaticResource Stop}" Style="{StaticResource DangerButton}" Command="{Binding StopCommand}" Margin="0,0,8,8"/>
+        </WrapPanel>
+        <TextBlock Text="Custom selection:" Style="{StaticResource MutedText}" Margin="0,6,0,4"/>
+        <WrapPanel>
+          <CheckBox Content="CPU" IsChecked="{Binding SelectedOptions.Cpu}" Margin="0,0,12,0"/>
+          <CheckBox Content="GPU" IsChecked="{Binding SelectedOptions.Gpu}" Margin="0,0,12,0"/>
+          <CheckBox Content="Memory" IsChecked="{Binding SelectedOptions.Memory}" Margin="0,0,12,0"/>
+          <CheckBox Content="Storage read" IsChecked="{Binding SelectedOptions.StorageRead}" Margin="0,0,12,0"/>
+          <CheckBox Content="Storage write" IsChecked="{Binding SelectedOptions.StorageWrite}" Margin="0,0,12,0" ToolTip="Adds SSD wear; asks for confirmation"/>
+          <CheckBox Content="Cooling" IsChecked="{Binding SelectedOptions.Cooling}"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+      <StackPanel>
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <TextBlock Text="{Binding Phase}" Style="{StaticResource CardTitle}"/>
+          <TextBlock Grid.Column="1" Text="{Binding Elapsed}" Style="{StaticResource MutedText}"/>
+        </Grid>
+        <ProgressBar Value="{Binding Progress}" Minimum="0" Maximum="1" Margin="0,8"/>
+        <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource MutedText}"/>
+        <Button Content="Open results" Command="{Binding OpenResultsCommand}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                Visibility="{Binding LastSession, Converter={StaticResource NullToVis}}"/>
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource Card}">
+      <StackPanel>
+        <TextBlock Text="Execution log" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
+        <ListBox ItemsSource="{Binding Log}" MaxHeight="220" Background="Transparent" Foreground="{StaticResource TextMainBrush}" BorderThickness="0"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

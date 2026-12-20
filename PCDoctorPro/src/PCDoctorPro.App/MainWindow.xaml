@@ -1,0 +1,127 @@
+<Window x:Class="PCDoctorPro.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:PCDoctorPro.App.ViewModels"
+        xmlns:views="clr-namespace:PCDoctorPro.App.Views"
+        Title="PC Doctor Pro" MinWidth="1280" MinHeight="720" Width="1440" Height="900"
+        WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><views:DashboardView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:MonitoringViewModel}"><views:MonitoringView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CpuViewModel}"><views:ComponentView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:GpuViewModel}"><views:GpuView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:MemoryViewModel}"><views:MemoryView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:StorageViewModel}"><views:StorageView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:MotherboardViewModel}"><views:ComponentView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CoolingViewModel}"><views:ComponentView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:PowerViewModel}"><views:ComponentView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:BatteryViewModel}"><views:ComponentView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SystemViewModel}"><views:ComponentView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:TestingViewModel}"><views:TestingView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:StressViewModel}"><views:StressView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ResultsViewModel}"><views:ResultsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:RecommendationsViewModel}"><views:RecommendationsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:HistoryViewModel}"><views:HistoryView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ComparisonViewModel}"><views:ComparisonView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ReportsViewModel}"><views:ReportsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:AboutViewModel}"><views:AboutView/></DataTemplate>
+  </Window.Resources>
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="56"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="30"/>
+    </Grid.RowDefinitions>
+    <!-- ===== Top bar ===== -->
+    <Border Grid.Row="0" Background="{StaticResource BgAltBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
+      <Grid Margin="12,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Viewbox Width="32" Height="32" Margin="0,0,10,0">
+            <ContentControl Content="{StaticResource LogoDrawing}"/>
+          </Viewbox>
+          <StackPanel>
+            <TextBlock Text="{StaticResource AppName}" FontSize="16" FontWeight="Bold"/>
+            <TextBlock Text="{Binding Version, StringFormat=v{0}}" Style="{StaticResource MutedText}" FontSize="11"/>
+          </StackPanel>
+          <Border Background="{StaticResource WarnBrush}" CornerRadius="4" Padding="8,2" Margin="12,0,0,0"
+                  Visibility="{Binding Machine.IsDemoMode, Converter={StaticResource BoolToVis}}">
+            <TextBlock Text="{StaticResource DemoData}" Foreground="Black" FontWeight="Bold" FontSize="12"/>
+          </Border>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+          <Border CornerRadius="10" Padding="10,4" Margin="0,0,8,0" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+            <StackPanel Orientation="Horizontal">
+              <Ellipse Width="8" Height="8" Fill="{StaticResource GoodBrush}" Margin="0,0,6,0"/>
+              <TextBlock Text="{Binding IsMonitoring, Converter={StaticResource MonStatus}}" FontSize="12" Style="{StaticResource MutedText}"/>
+            </StackPanel>
+          </Border>
+          <Border CornerRadius="10" Padding="10,4" Margin="0,0,8,0" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                  ToolTip="Some sensors require administrator rights">
+            <TextBlock Text="{Binding IsAdmin, Converter={StaticResource AdminStatus}}" FontSize="12" Style="{StaticResource MutedText}"/>
+          </Border>
+          <Button Style="{StaticResource GhostButton}" Content="⟳" ToolTip="Restart as administrator" Command="{Binding RestartAsAdminCommand}" Visibility="{Binding IsAdmin, Converter={StaticResource InvBoolToVis}}"/>
+          <Button Style="{StaticResource GhostButton}" Content="{Binding Notifications.UnreadCount, StringFormat=Alerts {0}}" Command="{Binding OpenNotificationsCommand}" ToolTip="Notifications"/>
+          <Button Style="{StaticResource GhostButton}" Content="⚙" Command="{Binding OpenSettingsCommand}" ToolTip="Settings"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <!-- ===== Main area ===== -->
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="{Binding IsNavCollapsed, Converter={StaticResource NavWidth}}"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+      <Border Background="{StaticResource BgAltBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+            <ItemsControl ItemsSource="{Binding NavItems}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <ToggleButton Style="{StaticResource NavButton}" IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding Key}" Margin="0,1">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="{Binding Glyph}" Width="24" TextAlignment="Center"/>
+                      <TextBlock Text="{Binding TitleKey, Converter={StaticResource LocConverter}}"
+                                 Visibility="{Binding DataContext.IsNavCollapsed, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InvBoolToVis}}"/>
+                    </StackPanel>
+                  </ToggleButton>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <Button Grid.Row="1" Style="{StaticResource GhostButton}" Content="{Binding IsNavCollapsed, Converter={StaticResource CollapseGlyph}}"
+                  Command="{Binding ToggleNavCommand}" Margin="8"/>
+        </Grid>
+      </Border>
+      <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="16">
+        <ContentControl Content="{Binding Navigation.Current}"/>
+      </ScrollViewer>
+    </Grid>
+    <!-- ===== Status bar ===== -->
+    <Border Grid.Row="2" Background="{StaticResource BgAltBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">
+      <Grid Margin="12,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="{Binding StatusText}" Style="{StaticResource MutedText}" FontSize="12" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="1" Text="{Binding SensorCount, StringFormat={StaticResource SensorsCountFmt}}" Style="{StaticResource MutedText}" FontSize="12" VerticalAlignment="Center" Margin="0,0,16,0"/>
+        <TextBlock Grid.Column="2" Text="{Binding LastUpdate, StringFormat={StaticResource LastUpdateFmt}}" Style="{StaticResource MutedText}" FontSize="12" VerticalAlignment="Center" Margin="0,0,16,0"/>
+        <TextBlock Grid.Column="3" Text="{Binding Notifications.UnreadCount, StringFormat=! {0}}" Style="{StaticResource MutedText}" FontSize="12" VerticalAlignment="Center"/>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

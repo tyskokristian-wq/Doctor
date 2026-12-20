@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>PCDoctorPro.Infrastructure</RootNamespace>
+    <AssemblyName>PCDoctorPro.Infrastructure</AssemblyName>
+    <Description>PC Doctor Pro - SQLite storage, settings, logging and application services.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="8.0.0" />
+    <PackageReference Include="System.Text.Json" Version="8.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PCDoctorPro.Core\PCDoctorPro.Core.csproj" />
+  </ItemGroup>
+</Project>

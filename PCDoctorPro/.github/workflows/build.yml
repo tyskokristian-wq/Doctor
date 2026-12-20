@@ -1,0 +1,27 @@
+name: build
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore
+        run: dotnet restore PCDoctorPro.sln
+      - name: Build
+        run: dotnet build PCDoctorPro.sln -c Release --no-restore
+      - name: Safe tests
+        run: dotnet test PCDoctorPro.sln -c Release --no-build --filter 'Category!=LiveHardware' --logger 'console;verbosity=normal'
+      - name: Publish portable
+        run: powershell -File scripts/publish.ps1 -Configuration Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PCDoctorPro-Portable-win-x64
+          path: artifacts/PCDoctorPro-Portable-win-x64.zip

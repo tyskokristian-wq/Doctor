@@ -1,0 +1,43 @@
+# Build outputs
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+[Ll]og/
+artifacts/
+TestResults/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+# Publish
+publish/
+*.nupkg
+# Rider
+.idea/
+# VS Code
+.vscode/*
+!.vscode/extensions.json
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+# App data / local DB
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+!tests/**/testdata/*.db
+# Reports output
+*.pdf
+!docs/**/*.pdf
+# Installer output
+installer/Output/
+installer/*.exe
+# Temp benchmark files
+PCDoctorPro-*.tmp
+pcd_bench_*
+# Secrets
+appsettings.Development.json
+*.pfx
+*.snk

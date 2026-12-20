@@ -1,0 +1,24 @@
+<UserControl x:Class="PCDoctorPro.App.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <TextBlock Text="{StaticResource NavAbout}" Style="{StaticResource H1}" Margin="0,0,0,12"/>
+    <Border Style="{StaticResource Card}" MaxWidth="700" HorizontalAlignment="Left">
+      <StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+          <Viewbox Width="64" Height="64" Margin="0,0,16,0">
+            <ContentControl Content="{StaticResource LogoDrawing}"/>
+          </Viewbox>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="PC Doctor Pro" FontSize="24" FontWeight="Bold"/>
+            <TextBlock Text="{Binding Version, StringFormat=Version {0}}" Style="{StaticResource MutedText}"/>
+          </StackPanel>
+        </StackPanel>
+        <TextBlock Text="{Binding Info}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+        <TextBlock Text="Third-party components:" FontWeight="SemiBold" Margin="0,0,0,4"/>
+        <TextBlock Style="{StaticResource MutedText}" FontSize="12" TextWrapping="Wrap" Text="LibreHardwareMonitorLib (MPL-2.0) • CommunityToolkit.Mvvm (MIT) • LiveCharts2 (MIT) • PDFsharp (MIT) • Vortice (MIT) • Microsoft.Extensions.* (MIT) • SQLite (Public Domain). See THIRD_PARTY_NOTICES.md for full license texts and commercial-use notes."/>
+        <TextBlock Style="{StaticResource MutedText}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap" Text="All diagnostics run locally on your computer. No telemetry is collected or transmitted."/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

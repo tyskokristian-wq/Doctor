@@ -1,0 +1,51 @@
+<UserControl x:Class="PCDoctorPro.App.Views.ResultsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:PCDoctorPro.App.Controls">
+  <StackPanel>
+    <TextBlock Text="{StaticResource NavResults}" Style="{StaticResource H1}" Margin="0,0,0,12"/>
+    <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+      <StackPanel>
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <TextBlock Text="{Binding Session.Name}" Style="{StaticResource CardTitle}"/>
+          <Button Grid.Column="1" Content="Load latest" Command="{Binding LoadLatestCommand}"/>
+        </Grid>
+        <TextBlock Text="{Binding Session.StartedAtUtc}" Style="{StaticResource MutedText}"/>
+        <WrapPanel Margin="0,8,0,0" Visibility="{Binding Session.Scores, Converter={StaticResource NullToVis}}">
+          <ctrl:ScoreRing Value="{Binding Session.Scores.Overall.Value}" Label="Overall" Margin="6" Width="100" Height="100"/>
+          <ctrl:ScoreRing Value="{Binding Session.Scores.Performance.Value}" Label="Performance" Margin="6" Width="100" Height="100"/>
+          <ctrl:ScoreRing Value="{Binding Session.Scores.Cooling.Value}" Label="Cooling" Margin="6" Width="100" Height="100"/>
+          <ctrl:ScoreRing Value="{Binding Session.Scores.Health.Value}" Label="Health" Margin="6" Width="100" Height="100"/>
+          <ctrl:ScoreRing Value="{Binding Session.Scores.Stability.Value}" Label="Stability" Margin="6" Width="100" Height="100"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Border Style="{StaticResource Card}" Margin="0,0,6,0">
+        <StackPanel>
+          <TextBlock Text="Tests" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
+          <ListBox ItemsSource="{Binding Results}" SelectedItem="{Binding SelectedResult}" MaxHeight="340"
+                   Background="Transparent" BorderThickness="0">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <StackPanel Margin="0,4">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{StaticResource TextMainBrush}"/>
+                  <TextBlock FontSize="12" Foreground="{StaticResource TextMutedBrush}">
+                    <Run Text="{Binding Status}"/><Run Text=" • "/><Run Text="{Binding SettingsSummary}"/>
+                  </TextBlock>
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,0,0">
+        <ScrollViewer MaxHeight="380">
+          <TextBlock Text="{Binding ResultDetails}" FontFamily="Consolas, monospace" FontSize="12"/>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </StackPanel>
+</UserControl>

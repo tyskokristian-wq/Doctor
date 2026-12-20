@@ -1,0 +1,117 @@
+<UserControl x:Class="PCDoctorPro.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <TextBlock Text="{StaticResource NavSettings}" Style="{StaticResource H1}" Margin="0,0,0,12"/>
+    <TabControl>
+      <TabItem Header="General">
+        <Border Style="{StaticResource Card}" Margin="0,8,0,0">
+          <StackPanel>
+            <WrapPanel Margin="0,0,0,8">
+              <StackPanel Orientation="Horizontal" Margin="0,0,16,0">
+                <TextBlock Text="Language: " VerticalAlignment="Center" Style="{StaticResource MutedText}"/>
+                <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Edit.Language}" Width="90"/>
+              </StackPanel>
+              <CheckBox Content="Animations" IsChecked="{Binding Edit.EnableAnimations}" Margin="0,0,16,0" VerticalAlignment="Center"/>
+              <CheckBox Content="Minimize to tray" IsChecked="{Binding Edit.MinimizeToTray}" Margin="0,0,16,0" VerticalAlignment="Center"/>
+              <CheckBox Content="Start with Windows" IsChecked="{Binding Edit.StartWithWindows}" VerticalAlignment="Center" ToolTip="Opt-in only; can be disabled here at any time"/>
+            </WrapPanel>
+            <WrapPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,0,16,0">
+                <TextBlock Text="On close: " VerticalAlignment="Center" Style="{StaticResource MutedText}"/>
+                <ComboBox SelectedValue="{Binding Edit.CloseBehavior}" SelectedValuePath="Content" Width="130">
+                  <ComboBoxItem Content="Minimize"/><ComboBoxItem Content="Exit"/>
+                </ComboBox>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="UI scale: " VerticalAlignment="Center" Style="{StaticResource MutedText}"/>
+                <Slider Value="{Binding Edit.InterfaceScale}" Minimum="0.75" Maximum="2" Width="150" VerticalAlignment="Center" TickFrequency="0.25" IsSnapToTickEnabled="True"/>
+                <TextBlock Text="{Binding Edit.InterfaceScale, StringFormat={}{0:P0}}" VerticalAlignment="Center" Margin="6,0,0,0"/>
+              </StackPanel>
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+      </TabItem>
+      <TabItem Header="Monitoring">
+        <Border Style="{StaticResource Card}" Margin="0,8,0,0">
+          <WrapPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,16,8">
+              <TextBlock Text="Poll interval: " VerticalAlignment="Center" Style="{StaticResource MutedText}"/>
+              <ComboBox ItemsSource="{Binding PollOptions}" SelectedItem="{Binding Edit.SensorPollMs}" Width="100"/>
+              <TextBlock Text=" ms" VerticalAlignment="Center" Style="{StaticResource MutedText}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,16,8">
+              <TextBlock Text="Chart history: " VerticalAlignment="Center" Style="{StaticResource MutedText}"/>
+              <TextBox Text="{Binding Edit.ChartHistoryMinutes}" Width="70"/>
+              <TextBlock Text=" min" VerticalAlignment="Center" Style="{StaticResource MutedText}"/>
+            </StackPanel>
+          </WrapPanel>
+        </Border>
+      </TabItem>
+      <TabItem Header="Diagnostics">
+        <Border Style="{StaticResource Card}" Margin="0,8,0,0">
+          <WrapPanel>
+            <StackPanel Margin="0,0,16,8"><TextBlock Text="CPU duration (s)" Style="{StaticResource MutedText}" FontSize="11"/><TextBox Text="{Binding Edit.DefaultCpuDurationS}" Width="110"/></StackPanel>
+            <StackPanel Margin="0,0,16,8"><TextBlock Text="CPU repetitions" Style="{StaticResource MutedText}" FontSize="11"/><TextBox Text="{Binding Edit.DefaultCpuRepetitions}" Width="110"/></StackPanel>
+            <StackPanel Margin="0,0,16,8"><TextBlock Text="Memory test (MB)" Style="{StaticResource MutedText}" FontSize="11"/><TextBox Text="{Binding Edit.MemoryTestSizeMb}" Width="110"/></StackPanel>
+            <StackPanel Margin="0,0,16,8"><TextBlock Text="Memory reserve (MB)" Style="{StaticResource MutedText}" FontSize="11"/><TextBox Text="{Binding Edit.MemoryReserveMb}" Width="110"/></StackPanel>
+            <StackPanel Margin="0,0,16,8"><TextBlock Text="Storage test (MB)" Style="{StaticResource MutedText}" FontSize="11"/><TextBox Text="{Binding Edit.StorageTestSizeMb}" Width="110"/></StackPanel>
+            <StackPanel Margin="0,0,16,8"><TextBlock Text="GPU duration (s)" Style="{StaticResource MutedText}" FontSize="11"/><TextBox Text="{Binding Edit.GpuDurationS}" Width="110"/></StackPanel>
+            <CheckBox Content="Use isolated worker process" IsChecked="{Binding Edit.UseWorkerProcess}" VerticalAlignment="Center" Margin="0,0,0,8"/>
+          </WrapPanel>
+        </Border>
+      </TabItem>
+      <TabItem Header="Safety">
+        <Border Style="{StaticResource Card}" Margin="0,8,0,0">
+          <StackPanel>
+            <TextBlock Text="Custom limits can only make protection stricter, never weaker." Style="{StaticResource MutedText}" Margin="0,0,0,8"/>
+            <WrapPanel>
+              <StackPanel Margin="0,0,16,8"><TextBlock Text="CPU limit (°C, optional)" Style="{StaticResource MutedText}" FontSize="11"/><TextBox Text="{Binding Edit.CustomCpuTempLimitC}" Width="140"/></StackPanel>
+              <StackPanel Margin="0,0,16,8"><TextBlock Text="GPU limit (°C, optional)" Style="{StaticResource MutedText}" FontSize="11"/><TextBox Text="{Binding Edit.CustomGpuTempLimitC}" Width="140"/></StackPanel>
+            </WrapPanel>
+            <WrapPanel>
+              <CheckBox Content="Confirm load tests" IsChecked="{Binding Edit.ConfirmLoadTests}" Margin="0,0,16,0"/>
+              <CheckBox Content="Windows notifications" IsChecked="{Binding Edit.WindowsNotifications}" Margin="0,0,16,0"/>
+              <CheckBox Content="Sound notifications" IsChecked="{Binding Edit.SoundNotifications}"/>
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+      </TabItem>
+      <TabItem Header="Reports">
+        <Border Style="{StaticResource Card}" Margin="0,8,0,0">
+          <StackPanel>
+            <WrapPanel Margin="0,0,0,8">
+              <StackPanel Orientation="Horizontal" Margin="0,0,16,0">
+                <TextBlock Text="Reports folder: " VerticalAlignment="Center" Style="{StaticResource MutedText}"/>
+                <TextBox Text="{Binding Edit.ReportsFolder}" Width="380"/>
+                <Button Content="…" Command="{Binding PickReportsFolderCommand}" Margin="6,0,0,0"/>
+              </StackPanel>
+              <CheckBox Content="Hide serial numbers" IsChecked="{Binding Edit.HideSerialNumbers}" VerticalAlignment="Center"/>
+            </WrapPanel>
+            <WrapPanel>
+              <StackPanel Margin="0,0,16,0"><TextBlock Text="Organization" Style="{StaticResource MutedText}" FontSize="11"/><TextBox Text="{Binding Edit.OrganizationName}" Width="220"/></StackPanel>
+              <StackPanel><TextBlock Text="Technician" Style="{StaticResource MutedText}" FontSize="11"/><TextBox Text="{Binding Edit.TechnicianName}" Width="220"/></StackPanel>
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+      </TabItem>
+      <TabItem Header="Data">
+        <Border Style="{StaticResource Card}" Margin="0,8,0,0">
+          <StackPanel>
+            <TextBlock Text="{Binding DatabaseSize, StringFormat=Database size: {0}}" Margin="0,0,0,8"/>
+            <WrapPanel>
+              <Button Content="Clear history" Command="{Binding ClearHistoryCommand}" Margin="0,0,8,8"/>
+              <Button Content="Export settings" Command="{Binding ExportSettingsCommand}" Margin="0,0,8,8"/>
+              <Button Content="Import settings" Command="{Binding ImportSettingsCommand}" Margin="0,0,8,8"/>
+              <Button Content="Restore defaults" Command="{Binding ResetCommand}"/>
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+      </TabItem>
+    </TabControl>
+    <WrapPanel Margin="0,12,0,0">
+      <Button Content="{StaticResource Save}" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" Margin="0,0,8,0"/>
+      <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource MutedText}" VerticalAlignment="Center"/>
+    </WrapPanel>
+  </StackPanel>
+</UserControl>

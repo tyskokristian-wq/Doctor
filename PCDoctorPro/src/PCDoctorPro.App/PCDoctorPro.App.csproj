@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.17763.0</TargetFramework>
+    <RootNamespace>PCDoctorPro.App</RootNamespace>
+    <AssemblyName>PCDoctorPro</AssemblyName>
+    <Description>PC Doctor Pro - desktop diagnostics application (WPF).</Description>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.0" />
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.0.0-rc2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PCDoctorPro.Core\PCDoctorPro.Core.csproj" />
+    <ProjectReference Include="..\PCDoctorPro.Hardware\PCDoctorPro.Hardware.csproj" />
+    <ProjectReference Include="..\PCDoctorPro.Benchmarks\PCDoctorPro.Benchmarks.csproj" />
+    <ProjectReference Include="..\PCDoctorPro.Infrastructure\PCDoctorPro.Infrastructure.csproj" />
+    <ProjectReference Include="..\PCDoctorPro.Reports\PCDoctorPro.Reports.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\**" />
+    <Resource Include="Localization\**" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,36 @@
+<UserControl x:Class="PCDoctorPro.App.Views.ComparisonView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <TextBlock Text="{StaticResource NavComparison}" Style="{StaticResource H1}" Margin="0,0,0,12"/>
+    <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+      <WrapPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,0,16,8">
+          <TextBlock Text="Before: " VerticalAlignment="Center" Style="{StaticResource MutedText}"/>
+          <ComboBox ItemsSource="{Binding Headers}" SelectedItem="{Binding First}" DisplayMemberPath="Name" MinWidth="280"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,0,16,8">
+          <TextBlock Text="After: " VerticalAlignment="Center" Style="{StaticResource MutedText}"/>
+          <ComboBox ItemsSource="{Binding Headers}" SelectedItem="{Binding Second}" DisplayMemberPath="Name" MinWidth="280"/>
+        </StackPanel>
+        <Button Content="Compare" Style="{StaticResource PrimaryButton}" Command="{Binding CompareCommand}"/>
+      </WrapPanel>
+    </Border>
+    <Border Style="{StaticResource Card}" Margin="0,0,0,12" BorderBrush="{StaticResource WarnBrush}"
+            Visibility="{Binding Warnings.Count, Converter={StaticResource CountToVis}}">
+      <ItemsControl ItemsSource="{Binding Warnings}">
+        <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding StringFormat=! {0}}" Foreground="{StaticResource WarnBrush}"/></DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Border>
+    <Border Style="{StaticResource Card}">
+      <DataGrid ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Metric" Binding="{Binding Metric}" Width="*"/>
+          <DataGridTextColumn Header="Before" Binding="{Binding Before}" Width="*"/>
+          <DataGridTextColumn Header="After" Binding="{Binding After}" Width="*"/>
+          <DataGridTextColumn Header="Delta" Binding="{Binding Delta}" Width="*"/>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
+  </StackPanel>
+</UserControl>

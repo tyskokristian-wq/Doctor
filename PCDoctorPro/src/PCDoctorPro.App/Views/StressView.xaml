@@ -1,0 +1,45 @@
+<UserControl x:Class="PCDoctorPro.App.Views.StressView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <TextBlock Text="{StaticResource NavStress}" Style="{StaticResource H1}" Margin="0,0,0,12"/>
+    <Border Style="{StaticResource Card}" Margin="0,0,0,12" BorderBrush="{StaticResource WarnBrush}">
+      <TextBlock Text="Stress tests heat up your hardware. Protection stops the test automatically at dangerous temperatures, but absolute safety cannot be guaranteed. Never leave the first run unattended." TextWrapping="Wrap"/>
+    </Border>
+    <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+      <StackPanel>
+        <TextBlock Text="Configuration" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
+        <WrapPanel>
+          <StackPanel Orientation="Horizontal" Margin="0,0,16,8">
+            <TextBlock Text="Target: " VerticalAlignment="Center" Style="{StaticResource MutedText}"/>
+            <ComboBox ItemsSource="{Binding TargetOptions}" SelectedItem="{Binding SelectedTarget}" Width="130"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Margin="0,0,16,8">
+            <TextBlock Text="Duration: " VerticalAlignment="Center" Style="{StaticResource MutedText}"/>
+            <ComboBox ItemsSource="{Binding MinuteOptions}" SelectedItem="{Binding SelectedMinutes}" Width="90"/>
+            <TextBlock Text=" min" VerticalAlignment="Center" Style="{StaticResource MutedText}"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Margin="0,0,16,8">
+            <TextBlock Text="Load: " VerticalAlignment="Center" Style="{StaticResource MutedText}"/>
+            <ComboBox ItemsSource="{Binding LoadOptions}" SelectedItem="{Binding SelectedLoad}" Width="90"/>
+            <TextBlock Text=" %" VerticalAlignment="Center" Style="{StaticResource MutedText}"/>
+          </StackPanel>
+        </WrapPanel>
+        <WrapPanel Margin="0,8,0,0">
+          <Button Content="Start stress test" Style="{StaticResource PrimaryButton}" Command="{Binding StartCommand}" Margin="0,0,8,0"/>
+          <Button Content="EMERGENCY STOP" Style="{StaticResource DangerButton}" Command="{Binding StopCommand}" FontWeight="Bold"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource Card}">
+      <StackPanel>
+        <TextBlock Text="{Binding Phase}" Style="{StaticResource CardTitle}"/>
+        <ProgressBar Value="{Binding Progress}" Minimum="0" Maximum="1" Margin="0,8"/>
+        <TextBlock Text="{Binding SafetyState}" FontWeight="SemiBold" Foreground="{StaticResource WarnBrush}"/>
+        <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource MutedText}"/>
+        <TextBlock Text="{Binding Result.SettingsSummary}" Style="{StaticResource MutedText}"
+                   Visibility="{Binding Result, Converter={StaticResource NullToVis}}"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>
