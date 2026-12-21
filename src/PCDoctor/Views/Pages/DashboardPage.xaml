@@ -91,6 +91,14 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
+            <ui:CardAction Margin="0,8,12,0" Click="OnOpenPrediction">
+                <ui:CardAction.Icon><ui:SymbolIcon Symbol="Gauge24" /></ui:CardAction.Icon>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Body}" FontWeight="SemiBold" Text="Прогноз FPS в играх" />
+                    <TextBlock Style="{StaticResource Caption}" Text="CS2, GTA V, Cyberpunk, Warzone, GTA 6 и ещё 30 игр: сколько FPS ждать на ваших комплектующих и что даст апгрейд" />
+                </StackPanel>
+            </ui:CardAction>
+
             <TextBlock Style="{StaticResource SectionTitle}" Text="Ваш компьютер" />
             <ui:Card Margin="0,0,12,0" Padding="20">
                 <Grid>

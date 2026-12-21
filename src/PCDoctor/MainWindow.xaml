@@ -45,6 +45,9 @@
                 <ui:NavigationViewItem Content="Мониторинг" TargetPageType="{x:Type pages:MonitorPage}" NavigationCacheMode="Enabled">
                     <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="DataLine24" /></ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
+                <ui:NavigationViewItem Content="Прогноз FPS" TargetPageType="{x:Type pages:PredictionPage}" NavigationCacheMode="Enabled">
+                    <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="Gauge24" /></ui:NavigationViewItem.Icon>
+                </ui:NavigationViewItem>
                 <ui:NavigationViewItem Content="FPS в играх" TargetPageType="{x:Type pages:GameFpsPage}" NavigationCacheMode="Enabled">
                     <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="Games24" /></ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>

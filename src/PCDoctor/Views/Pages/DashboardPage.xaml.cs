@@ -12,5 +12,7 @@ public partial class DashboardPage : Page
         DataContext = DashboardViewModel.Instance;
     }
 
+    private void OnOpenPrediction(object sender, RoutedEventArgs e) => MainWindow.Instance?.Navigate(typeof(PredictionPage));
+
     private void OnStartWizard(object sender, RoutedEventArgs e) => MainWindow.Instance?.Navigate(typeof(WizardPage));
 }

@@ -128,6 +128,14 @@ public static class SelfTest
             var m = Analysis.Raters.MemoryPerformance(new Models.MemoryBenchResult { ReadGBs = 20, TheoreticalGBs = 34 }, sys);
             Info($"cpuCooling={a.Score} gpuCooling={b.Score} mem={m.Score}");
         });
+        Check("FpsPredictor", () =>
+        {
+            var cfg = Analysis.FpsPredictor.FromSystem(SystemInfo.Current);
+            var preds = Analysis.FpsPredictor.PredictAll(cfg);
+            Info($"gpu={cfg.GpuName}({cfg.GpuIndex}) cpu={cfg.CpuName}({cfg.CpuIndex}) games={preds.Count}");
+            foreach (var p in preds.Take(3)) Info($"{p.Game.Name}: {string.Join("/", p.Presets.Select(x => x.Fps))}");
+            if (preds.Any(p => p.Presets.Any(x => double.IsNaN(x.Fps) || x.Fps <= 0))) throw new Exception("bad prediction");
+        });
         Check("ReportBuilder", () =>
         {
             var html = ReportBuilder.Build(new Models.TestSession());
@@ -167,7 +175,7 @@ public static class SelfTest
         {
             typeof(Views.Pages.DashboardPage), typeof(Views.Pages.WizardPage), typeof(Views.Pages.ComponentsPage),
             typeof(Views.Pages.OptimizationPage), typeof(Views.Pages.StartupPage), typeof(Views.Pages.MonitorPage),
-            typeof(Views.Pages.GameFpsPage), typeof(Views.Pages.ResultsPage), typeof(Views.Pages.SettingsPage),
+            typeof(Views.Pages.GameFpsPage), typeof(Views.Pages.PredictionPage), typeof(Views.Pages.ResultsPage), typeof(Views.Pages.SettingsPage),
         };
 
         try
