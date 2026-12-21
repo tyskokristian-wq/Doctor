@@ -21,6 +21,13 @@ public partial class MainWindow : FluentWindow
         }
         if (Core.Services.AppSettings.Current.Theme == "System")
             SystemThemeWatcher.Watch(this);
+        Closing += (_, e) =>
+        {
+            if (!Core.TestRunner.IsBusy) return;
+            var r = System.Windows.MessageBox.Show("Сейчас идёт тест. Прервать его и закрыть PC Doctor?", "PC Doctor",
+                System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning);
+            if (r != System.Windows.MessageBoxResult.Yes) e.Cancel = true;
+        };
         Loaded += (_, _) =>
         {
             // После перезагрузки мастер продолжает с повторного теста

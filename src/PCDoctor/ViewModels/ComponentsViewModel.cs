@@ -47,6 +47,11 @@ public sealed partial class ComponentsViewModel : ObservableObject
     private async Task Run(Func<TestRunner, CancellationToken, Task> action)
     {
         if (IsRunning) return;
+        if (!TestRunner.TryAcquire())
+        {
+            Status = "Сейчас уже идёт другой тест (полная диагностика или замер FPS). Дождитесь его окончания.";
+            return;
+        }
         IsRunning = true;
         IsIdle = false;
         _cts = new CancellationTokenSource();
@@ -69,6 +74,7 @@ public sealed partial class ComponentsViewModel : ObservableObject
         }
         finally
         {
+            TestRunner.Release();
             IsRunning = false;
             IsIdle = true;
             Progress = 0;

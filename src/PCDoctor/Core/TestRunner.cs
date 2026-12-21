@@ -16,6 +16,16 @@ public sealed class ProgressInfo
 /// <summary>Высокоуровневые сценарии тестирования.</summary>
 public sealed class TestRunner
 {
+    private static int _busy;
+
+    /// <summary>Идёт ли сейчас какой-либо тест (одновременные тесты искажают результаты).</summary>
+    public static bool IsBusy => Volatile.Read(ref _busy) != 0;
+
+    /// <summary>Занять «тестовый стенд». false — уже занят другим тестом.</summary>
+    public static bool TryAcquire() => Interlocked.CompareExchange(ref _busy, 1, 0) == 0;
+
+    public static void Release() => Volatile.Write(ref _busy, 0);
+
     private readonly IProgress<ProgressInfo> _progress;
     private readonly AppSettings _settings = AppSettings.Current;
     private readonly HardwareMonitor _hw = HardwareMonitor.Instance;

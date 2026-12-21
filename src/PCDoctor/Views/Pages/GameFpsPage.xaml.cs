@@ -72,6 +72,11 @@ public partial class GameFpsPage : Page
         int delay = int.Parse((string)((ComboBoxItem)DelayBox.SelectedItem).Tag);
         string label = string.IsNullOrWhiteSpace(LabelBox.Text) ? "Замер" : LabelBox.Text.Trim();
 
+        if (!TestRunner.TryAcquire())
+        {
+            StatusText.Text = "Сейчас идёт другой тест — дождитесь его окончания.";
+            return;
+        }
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         StartButton.IsEnabled = false;
@@ -120,6 +125,7 @@ public partial class GameFpsPage : Page
         }
         finally
         {
+            TestRunner.Release();
             StartButton.IsEnabled = true;
             CancelButton.IsEnabled = false;
             Bar.Visibility = Visibility.Collapsed;

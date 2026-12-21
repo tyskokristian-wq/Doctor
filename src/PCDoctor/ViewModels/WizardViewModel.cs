@@ -204,6 +204,12 @@ public sealed partial class WizardViewModel : ObservableObject
 
     private async Task RunAsync(int fromStage)
     {
+        if (!TestRunner.TryAcquire())
+        {
+            Stage = "Занято";
+            Message = "Сейчас уже идёт другой тест. Дождитесь его окончания.";
+            return;
+        }
         IsRunning = true;
         IsIdle = false;
         _cts = new CancellationTokenSource();
@@ -340,6 +346,7 @@ public sealed partial class WizardViewModel : ObservableObject
         }
         finally
         {
+            TestRunner.Release();
             IsRunning = false;
             IsIdle = true;
             ProgressIndeterminate = false;
@@ -397,6 +404,7 @@ public sealed partial class WizardViewModel : ObservableObject
     private async Task ResumeAfterRebootAsync()
     {
         Reset();
+        if (!TestRunner.TryAcquire()) return;
         for (int i = 0; i < 3; i++) SetStep(i, StepState.Done, i == 2 ? "Применено до перезагрузки" : "Выполнено до перезагрузки");
         foreach (var c in _session.Components) Components.Add(c);
         IsRunning = true;
@@ -428,6 +436,7 @@ public sealed partial class WizardViewModel : ObservableObject
         }
         finally
         {
+            TestRunner.Release();
             IsRunning = false;
             IsIdle = true;
         }

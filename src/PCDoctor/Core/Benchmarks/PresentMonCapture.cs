@@ -59,9 +59,21 @@ public static class PresentMonCapture
 
     public static async Task<SceneResult> CaptureAsync(string exe, string processName, int seconds, CancellationToken ct)
     {
+        try
+        {
+            return await CaptureOnceAsync(exe, processName, seconds, " --session_name PCDoctor --stop_existing_session", ct);
+        }
+        catch (NoOutputException) when (!ct.IsCancellationRequested)
+        {
+            // Старые/новые версии PresentMon могут не знать флагов сессии — пробуем без них
+            return await CaptureOnceAsync(exe, processName, seconds, "", ct);
+        }
+    }
+
+    private static async Task<SceneResult> CaptureOnceAsync(string exe, string processName, int seconds, string extra, CancellationToken ct)
+    {
         var csv = Path.Combine(Path.GetTempPath(), $"pcdoctor-pm-{Guid.NewGuid():N}.csv");
-        var args = $"--process_name \"{processName}\" --output_file \"{csv}\" --timed {seconds} --terminate_after_timed " +
-                   "--session_name PCDoctor --stop_existing_session";
+        var args = $"--process_name \"{processName}\" --output_file \"{csv}\" --timed {seconds} --terminate_after_timed" + extra;
         var psi = new System.Diagnostics.ProcessStartInfo(exe, args)
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true,
@@ -84,7 +96,7 @@ public static class PresentMonCapture
             err = await errTask;
         }
         if (!File.Exists(csv))
-            throw new InvalidOperationException("PresentMon не записал данные. Убедитесь, что игра запущена и имя процесса указано верно (например, cs2.exe). " + err.Trim());
+            throw new NoOutputException("PresentMon не записал данные. Убедитесь, что игра запущена и имя процесса указано верно (например, cs2.exe). " + err.Trim());
         try
         {
             var frameTimes = ParseCsv(csv);
@@ -96,6 +108,8 @@ public static class PresentMonCapture
             try { File.Delete(csv); } catch { }
         }
     }
+
+    private sealed class NoOutputException(string message) : InvalidOperationException(message);
 
     private static List<double> ParseCsv(string path)
     {
