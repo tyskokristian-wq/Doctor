@@ -68,6 +68,17 @@ public sealed partial class PredictionViewModel : ObservableObject
         _loading = true;
         SelectedGpu = GpuOptions.FirstOrDefault(g => g.Name == _base.GpuName) ?? GpuOptions.OrderBy(g => Math.Abs(g.Index - _base.GpuIndex)).First();
         SelectedCpu = CpuOptions.FirstOrDefault(c => c.Name == _base.CpuName) ?? CpuOptions.OrderBy(c => Math.Abs(c.Index - _base.CpuIndex)).First();
+        // Не опознанное железо: ближайшая модель становится «вашим ПК», а не режимом «что если»
+        if (!_base.GpuRecognized)
+        {
+            _base.GpuName = SelectedGpu.Name;
+            _base.GpuIndex = SelectedGpu.Index;
+        }
+        if (!_base.CpuRecognized)
+        {
+            _base.CpuName = SelectedCpu.Name;
+            _base.CpuIndex = SelectedCpu.Index;
+        }
         RamMhz = RamSpeeds.OrderBy(s => Math.Abs(s - _base.RamMhz)).First();
         RamGb = RamSizes.OrderBy(s => Math.Abs(s - _base.RamGb)).First();
         DualChannel = _base.DualChannel;
@@ -75,10 +86,11 @@ public sealed partial class PredictionViewModel : ObservableObject
         Upscaling = false;
         _loading = false;
 
-        Detected = $"Определено: {_base.GpuName} ({_base.VramGb:0.#} ГБ) · {_base.CpuName} ({_base.CpuThreads} потоков) · " +
+        var sysNow = SystemInfo.Current;
+        Detected = $"Определено: {(_base.GpuRecognized ? _base.GpuName : sysNow.GpuName)} ({_base.VramGb:0.#} ГБ) · {(_base.CpuRecognized ? _base.CpuName : sysNow.CpuName.Trim())} ({_base.CpuThreads} потоков) · " +
                    $"{_base.RamGb:0} ГБ ОЗУ {_base.RamMhz} МГц, {(_base.DualChannel ? "2 канала" : "1 канал")}";
         DetectWarning = !_base.GpuRecognized || !_base.CpuRecognized
-            ? $"Не удалось точно опознать {(!_base.GpuRecognized ? "видеокарту" : "процессор")} — выберите ближайшую модель вручную, иначе прогноз будет неточным."
+            ? $"Не удалось точно опознать {(!_base.GpuRecognized ? "видеокарту" : "процессор")} — взята ближайшая по производительности модель. Выберите свою вручную, иначе прогноз будет неточным."
             : "";
         Recalculate();
     }
@@ -147,7 +159,7 @@ public sealed partial class PredictionViewModel : ObservableObject
                 Cells = p.Presets.Select(x => new FpsCell
                 {
                     Text = $"{x.Fps:0}",
-                    Sub = $"1% low {x.Low1:0}" + (x.VramShort ? " · VRAM!" : ""),
+                    Sub = $"1% low {x.Low1:0}" + (x.VramShort ? "\nмало VRAM" : ""),
                     Brush = FpsCell.ForFps(x.Fps),
                     IsRecommended = p.Recommended == x.Preset,
                 }).ToArray(),

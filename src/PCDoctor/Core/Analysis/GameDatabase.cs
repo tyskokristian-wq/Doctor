@@ -37,7 +37,7 @@ public static class GameDatabase
     {
         new()
         {
-            Name = "GTA 6 (неофициальный порт «Vodka»)", Genre = "Открытый мир",
+            Name = "GTA 6 (порт «Vodka»)", Genre = "Открытый мир",
             GpuFps = new double[] { 16, 13, 10, 8 }, CpuFps = 18,
             VramGb = new double[] { 6.5, 8, 10, 12 }, RamGb = 32, ThreadHungry = true, UpscaleBoost = 1.35, Unofficial = true,
             Note = "Рекомпиляция утёкшей Xbox-сборки, а не ПК-версия. Ориентиры — отчёты игроков: ~30–40 FPS на RTX 3070 + Ryzen 5 3600 в 1080p с DLSS; " +
