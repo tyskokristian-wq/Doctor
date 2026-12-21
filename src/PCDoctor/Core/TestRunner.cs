@@ -59,6 +59,9 @@ public sealed class TestRunner
             Thermals = Thermals.Summarize(samples, cpuIdle, gpuIdle),
         };
         Report(stage, $"Средний FPS: {bench.AvgFps:0}, 1% low: {bench.AvgLow1:0}. CPU макс. {Fmt(result.Thermals.CpuTempMax)}, GPU макс. {Fmt(result.Thermals.GpuTempMax)}", 100);
+        int hz = SystemInfo.Current.RefreshRate;
+        if (hz >= 50 && bench.Scenes.Count(s => Math.Abs(s.AvgFps - hz) / hz < 0.03) >= 2)
+            Report(stage, $"⚠ FPS упирается в частоту монитора ({hz} Гц) — в драйвере принудительно включена вертикальная синхронизация. Выключите её в панели NVIDIA (Управление параметрами 3D → Вертикальная синхронизация → «Использовать настройку 3D-приложения»), иначе тест не покажет реальный FPS.");
         return result;
     }
 

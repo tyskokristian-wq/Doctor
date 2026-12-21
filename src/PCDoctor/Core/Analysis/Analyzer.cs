@@ -286,7 +286,7 @@ public static class Raters
         {
             var age = (DateTime.Now - date).TotalDays;
             r.Details.Add($"Драйвер: {sys.GpuDriverVersion} от {date:dd.MM.yyyy}");
-            if (age > 180)
+            if (age > 180 && sys.IsDiscreteGpu)
             {
                 score -= 10;
                 r.Recommendations.Add($"Драйверу видеокарты {age / 30:0} мес. — обновите его (nvidia.com/drivers или приложение NVIDIA): новые драйверы дают прирост в свежих играх.");
@@ -304,7 +304,8 @@ public static class Raters
         int score = 90;
         r.Details.Add($"Объём: {sys.RamTotalGb:0.#} ГБ, модулей: {sys.RamModules.Count}");
         foreach (var mod in sys.RamModules)
-            r.Details.Add($"• {mod.Slot}: {mod.CapacityGb:0.#} ГБ {mod.Manufacturer} {mod.PartNumber} — паспорт {mod.RatedSpeed} МГц, работает {mod.ConfiguredSpeed} МГц");
+            r.Details.Add($"• {mod.Slot}: {mod.CapacityGb:0.#} ГБ {mod.Manufacturer} {mod.PartNumber} — SPD {mod.RatedSpeed} МГц" +
+                          (mod.XmpSpeed > mod.RatedSpeed ? $", XMP {mod.XmpSpeed} МГц (по маркировке)" : "") + $", работает {mod.ConfiguredSpeed} МГц");
         r.Details.Add($"Чтение {m.ReadGBs:0.0} ГБ/с · запись {m.WriteGBs:0.0} ГБ/с · копирование {m.CopyGBs:0.0} ГБ/с · задержка {m.LatencyNs:0} нс");
         if (m.TheoreticalGBs > 0)
         {
@@ -328,6 +329,10 @@ public static class Raters
                 r.Recommendations.Add(limitedChipset
                     ? $"Плата {sys.MotherboardProduct} (чипсет 100-й серии) может не дать поднять частоту выше 2133 МГц — тогда выигрыш даст только второй модуль памяти."
                     : "Процессоры Intel 7-го поколения официально поддерживают DDR4-2400 — на платах B250/H270/Z270 XMP 2400 МГц должен заработать.");
+        }
+        else if (configured is > 0 and <= 2133)
+        {
+            r.Recommendations.Add("Память работает на базовой частоте DDR4-2133. Если у модулей есть профиль XMP (например, 2400 МГц) — включите его в BIOS: это бесплатный прирост 3–8% FPS в играх, упирающихся в процессор.");
         }
         if (sys.RamTotalGb > 0 && sys.RamTotalGb < 12)
         {

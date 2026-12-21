@@ -75,7 +75,7 @@ public sealed partial class WizardViewModel : ObservableObject
     {
         HardwareMonitor.Instance.Updated += s =>
             Application.Current?.Dispatcher.BeginInvoke(() =>
-                LiveSensors = $"CPU {TestRunner.Fmt(s.CpuTemp)} · {s.CpuLoad:0}%   |   GPU {TestRunner.Fmt(s.GpuTemp)} · {s.GpuLoad:0}% · {s.GpuClock:0} МГц");
+                LiveSensors = FormatSensors(s));
         UpdateEstimate();
 
         if (Program.ResumeRequested)
@@ -88,6 +88,12 @@ public sealed partial class WizardViewModel : ObservableObject
             }
             ResumeTask.Remove();
         }
+    }
+
+    private static string FormatSensors(SensorSnapshot s)
+    {
+        static string P(double? v, string unit) => v.HasValue ? $"{v:0}{unit}" : "—";
+        return $"Сейчас:  CPU {P(s.CpuTemp, " °C")} · загрузка {P(s.CpuLoad, "%")}     GPU {P(s.GpuTemp, " °C")} · загрузка {P(s.GpuLoad, "%")} · {P(s.GpuClock, " МГц")}";
     }
 
     partial void OnPresetIndexChanged(int value)

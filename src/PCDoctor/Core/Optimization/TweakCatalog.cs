@@ -101,10 +101,10 @@ public static class TweakCatalog
             {
                 const string path = @"Software\Microsoft\DirectX\UserGpuPreferences";
                 var current = Reg.Get(RegistryHive.CurrentUser, path, "DirectXUserGlobalSettings")?.ToString() ?? "";
-                var parts = current.Split(';', StringSplitOptions.RemoveEmptyEntries)
-                                   .Where(p => !p.StartsWith("SwapEffectUpgradeEnable=", StringComparison.OrdinalIgnoreCase))
-                                   .ToList();
-                parts.Add("SwapEffectUpgradeEnable=1");
+                var parts = current.Split(';', StringSplitOptions.RemoveEmptyEntries).ToList();
+                int idx = parts.FindIndex(p => p.StartsWith("SwapEffectUpgradeEnable=", StringComparison.OrdinalIgnoreCase));
+                if (idx >= 0) parts[idx] = "SwapEffectUpgradeEnable=1";
+                else parts.Add("SwapEffectUpgradeEnable=1");
                 return new[] { RegValue.Cu(path, "DirectXUserGlobalSettings", string.Join(";", parts) + ";", RegistryValueKind.String) };
             },
         },

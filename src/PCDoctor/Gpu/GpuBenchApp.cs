@@ -71,6 +71,29 @@ public static class GpuBenchApp
     }
 
     [DllImport("user32.dll")] private static extern int GetSystemMetrics(int index);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] private static extern bool SetDllDirectory(string path);
+
+    /// <summary>Гарантирует, что glfw3.dll загружен: рядом с exe или распакованный из ресурсов.</summary>
+    private static void EnsureGlfw()
+    {
+        var local = Path.Combine(AppContext.BaseDirectory, "glfw3.dll");
+        string path = local;
+        if (!File.Exists(local))
+        {
+            var dir = Path.Combine(AppPaths.ToolsDir, "native");
+            Directory.CreateDirectory(dir);
+            path = Path.Combine(dir, "glfw3.dll");
+            using var res = typeof(GpuBenchApp).Assembly.GetManifestResourceStream("native.glfw3.dll")
+                            ?? throw new InvalidOperationException("Встроенный glfw3.dll не найден");
+            if (!File.Exists(path) || new FileInfo(path).Length != res.Length)
+            {
+                using var fs = File.Create(path);
+                res.CopyTo(fs);
+            }
+            SetDllDirectory(dir);
+        }
+        NativeLibrary.Load(path);
+    }
 
     private interface IScene : IDisposable
     {
@@ -98,6 +121,7 @@ public static class GpuBenchApp
 
         public void Run()
         {
+            EnsureGlfw();
             // Явная регистрация платформы: в single-file сборке автопоиск через рефлексию может не сработать
             Silk.NET.Windowing.Glfw.GlfwWindowing.RegisterPlatform();
             Silk.NET.Input.Glfw.GlfwInput.RegisterPlatform();

@@ -10,8 +10,8 @@ namespace PCDoctor.Core.Benchmarks;
 /// </summary>
 public static class CpuBenchmark
 {
-    // Калибровка: 1000 очков ≈ одному потоку i5-7500 @3.8 ГГц (ориентир, не абсолют)
-    private const double ScoreScale = 1.0 / 2_400.0;
+    // Калибровка: ~1000 очков ≈ один поток современного x86 ядра ~3.5–4 ГГц (ориентир для сравнения до/после)
+    private const double ScoreScale = 0.25;
 
     public static async Task<CpuBenchResult> RunAsync(int secondsPerPart, IProgress<string>? progress, CancellationToken ct)
     {

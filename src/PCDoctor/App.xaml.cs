@@ -41,6 +41,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        Core.Benchmarks.GpuBenchLauncher.KillRunning();
         HardwareMonitor.Instance.Dispose();
         base.OnExit(e);
     }

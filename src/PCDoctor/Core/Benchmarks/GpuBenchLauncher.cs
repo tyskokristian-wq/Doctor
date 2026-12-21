@@ -8,6 +8,14 @@ namespace PCDoctor.Core.Benchmarks;
 /// <summary>Запускает 3D-тест в отдельном процессе и забирает результат.</summary>
 public static class GpuBenchLauncher
 {
+    private static Process? Running { get; set; }
+
+    /// <summary>Завершить запущенный 3D-тест (при выходе из программы).</summary>
+    public static void KillRunning()
+    {
+        try { Running?.Kill(true); } catch { }
+    }
+
     public static string ModeArg(BenchDisplayMode m) => m switch
     {
         BenchDisplayMode.Windowed1080p => "1080",
@@ -30,6 +38,7 @@ public static class GpuBenchLauncher
         var psi = new ProcessStartInfo(AppPaths.ExePath, args) { UseShellExecute = false };
         Log.Info($"3D-тест: {args}");
         using var proc = Process.Start(psi) ?? throw new InvalidOperationException("Не удалось запустить 3D-тест");
+        Running = proc;
         try { proc.PriorityClass = ProcessPriorityClass.High; } catch { }
 
         try
@@ -40,6 +49,10 @@ public static class GpuBenchLauncher
         {
             try { proc.Kill(true); } catch { }
             throw;
+        }
+        finally
+        {
+            Running = null;
         }
 
         var result = Json.Load<GpuBenchResult>(outPath) ?? new GpuBenchResult

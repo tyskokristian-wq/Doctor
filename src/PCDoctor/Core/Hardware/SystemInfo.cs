@@ -12,6 +12,9 @@ public sealed class RamModule
     public string PartNumber { get; set; } = "";
     public double CapacityGb { get; set; }
     public int RatedSpeed { get; set; }
+    /// <summary>Частота XMP, угаданная по маркировке модуля (0 — неизвестно).</summary>
+    public int XmpSpeed { get; set; }
+    public int BestSpeed => Math.Max(RatedSpeed, XmpSpeed);
     public int ConfiguredSpeed { get; set; }
 }
 
@@ -42,6 +45,7 @@ public sealed class SystemInfo
     public double GpuVramGb { get; set; }
     public string GpuDriverVersion { get; set; } = "";
     public DateTime? GpuDriverDate { get; set; }
+    public bool IsDiscreteGpu => IsNvidia || GpuName.Contains("Radeon", StringComparison.OrdinalIgnoreCase) || GpuName.Contains("Arc", StringComparison.OrdinalIgnoreCase);
     public bool IsNvidia => GpuName.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase) || GpuName.Contains("GeForce", StringComparison.OrdinalIgnoreCase);
 
     public string Motherboard { get; set; } = "";
@@ -51,7 +55,9 @@ public sealed class SystemInfo
     public List<RamModule> RamModules { get; set; } = new();
     public double RamTotalGb { get; set; }
     public int RamChannelsGuess => RamModules.Count >= 2 ? 2 : 1;
-    public int RamRatedSpeed => RamModules.Count == 0 ? 0 : RamModules.Max(m => m.RatedSpeed);
+    /// <summary>Максимальная частота, на которую способны модули (по SPD или маркировке XMP).</summary>
+    public int RamRatedSpeed => RamModules.Count == 0 ? 0 : RamModules.Min(m => m.BestSpeed);
+    public bool RamXmpFromPartNumber => RamModules.Any(m => m.XmpSpeed > m.RatedSpeed);
     public int RamConfiguredSpeed => RamModules.Count == 0 ? 0 : RamModules.Min(m => m.ConfiguredSpeed > 0 ? m.ConfiguredSpeed : m.RatedSpeed);
 
     public List<DiskInfo> Disks { get; set; } = new();
@@ -195,9 +201,23 @@ public sealed class SystemInfo
                 RatedSpeed = (int)Num(mo, "Speed"),
             };
             try { m.ConfiguredSpeed = (int)Num(mo, "ConfiguredClockSpeed"); } catch { }
+            m.XmpSpeed = SpeedFromPartNumber(m.PartNumber);
             info.RamModules.Add(m);
         }
         info.RamTotalGb = Math.Round(info.RamModules.Sum(m => m.CapacityGb), 1);
+    }
+
+    /// <summary>Kingston KHX2400…, Corsair …2400C16, G.Skill F4-2400C15…, Crucial BLS8G4D240… и т.п.</summary>
+    public static int SpeedFromPartNumber(string part)
+    {
+        if (string.IsNullOrWhiteSpace(part)) return 0;
+        int[] known = { 2133, 2400, 2666, 2800, 2933, 3000, 3200, 3466, 3600, 3733, 4000, 4266, 4400, 4800, 5200, 5600, 6000, 6400 };
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(part, @"(?<!\d)(\d{4})(?!\d)"))
+            if (int.TryParse(m.Groups[1].Value, out var v) && known.Contains(v)) return v;
+        // Crucial Ballistix: BLS8G4D240FSB → 2400, BL2K8G32C16U4B → 3200
+        var c = System.Text.RegularExpressions.Regex.Match(part, @"4D(2[1-9]|3[0-6])\d", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        if (c.Success && int.TryParse(c.Groups[1].Value, out var d)) return d switch { 21 => 2133, 24 => 2400, 26 => 2666, 30 => 3000, 32 => 3200, 36 => 3600, _ => 0 };
+        return 0;
     }
 
     private static void CollectDisks(SystemInfo info)
@@ -239,14 +259,44 @@ public sealed class SystemInfo
         }
     }
 
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private struct DEVMODE
+    {
+        [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.ByValTStr, SizeConst = 32)] public string dmDeviceName;
+        public short dmSpecVersion, dmDriverVersion, dmSize, dmDriverExtra;
+        public int dmFields, dmPositionX, dmPositionY, dmDisplayOrientation, dmDisplayFixedOutput;
+        public short dmColor, dmDuplex, dmYResolution, dmTTOption, dmCollate;
+        [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.ByValTStr, SizeConst = 32)] public string dmFormName;
+        public short dmLogPixels;
+        public int dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags, dmDisplayFrequency;
+        public int dmICMMethod, dmICMIntent, dmMediaType, dmDitherType, dmReserved1, dmReserved2, dmPanningWidth, dmPanningHeight;
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern bool EnumDisplaySettings(string? deviceName, int modeNum, ref DEVMODE devMode);
+
     private static void CollectDisplay(SystemInfo info)
     {
+        try
+        {
+            var dm = new DEVMODE { dmDeviceName = "", dmFormName = "" };
+            dm.dmSize = (short)System.Runtime.InteropServices.Marshal.SizeOf<DEVMODE>();
+            if (EnumDisplaySettings(null, -1 /* ENUM_CURRENT_SETTINGS */, ref dm) && dm.dmPelsWidth > 0)
+            {
+                info.DisplayResolution = $"{dm.dmPelsWidth}×{dm.dmPelsHeight}";
+                if (dm.dmDisplayFrequency > 1) info.RefreshRate = dm.dmDisplayFrequency;
+                if (info.RefreshRate > 0) return;
+            }
+        }
+        catch { /* fallback to WMI */ }
+
         foreach (var mo in Wmi("SELECT CurrentHorizontalResolution, CurrentVerticalResolution, CurrentRefreshRate FROM Win32_VideoController"))
         {
             var w = (int)Num(mo, "CurrentHorizontalResolution");
             if (w <= 0) continue;
-            info.DisplayResolution = $"{w}×{(int)Num(mo, "CurrentVerticalResolution")}";
-            info.RefreshRate = Math.Max(info.RefreshRate, (int)Num(mo, "CurrentRefreshRate"));
+            if (string.IsNullOrEmpty(info.DisplayResolution)) info.DisplayResolution = $"{w}×{(int)Num(mo, "CurrentVerticalResolution")}";
+            var hz = (int)Num(mo, "CurrentRefreshRate");
+            if (hz > 1) info.RefreshRate = Math.Max(info.RefreshRate, hz);
         }
     }
 

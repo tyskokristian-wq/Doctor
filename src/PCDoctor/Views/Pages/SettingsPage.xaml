@@ -47,6 +47,7 @@
                 <ui:CardControl.Icon><ui:SymbolIcon Symbol="Temperature24" /></ui:CardControl.Icon>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock x:Name="SensorStatus" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <ui:Button Content="Установить" Click="OnInstallPawnIo" Margin="0,0,8,0" />
                     <ui:Button Content="pawnio.eu" Click="OnOpenPawnIo" />
                 </StackPanel>
             </ui:CardControl>

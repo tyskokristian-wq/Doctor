@@ -40,4 +40,10 @@
     <Resource Include="Assets\app.ico" />
   </ItemGroup>
 
+  <!-- glfw3.dll встраивается в exe и распаковывается перед 3D-тестом:
+       в однофайловой сборке загрузчик Silk.NET не находит самораспакованные нативные библиотеки -->
+  <ItemGroup>
+    <EmbeddedResource Include="$(NuGetPackageRoot)ultz.native.glfw/3.4.0/runtimes/win-x64/native/glfw3.dll" LogicalName="native.glfw3.dll" Visible="false" />
+  </ItemGroup>
+
 </Project>

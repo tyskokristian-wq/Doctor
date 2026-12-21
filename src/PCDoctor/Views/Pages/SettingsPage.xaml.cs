@@ -19,7 +19,8 @@ public partial class SettingsPage : Page
         PresetBox.SelectedIndex = (int)s.Preset;
         PresentMonPath.Text = PresentMonCapture.FindExe() ?? "не найден — будет скачан автоматически";
         var hw = HardwareMonitor.Instance;
-        SensorStatus.Text = hw.CpuTempAvailable ? "температура CPU читается" : "температура CPU недоступна — установите PawnIO";
+        SensorStatus.Text = hw.CpuTempAvailable ? "температура CPU читается" :
+                            PawnIoInstaller.IsInstalled() ? "PawnIO установлен, но датчик не найден" : "температура CPU недоступна — установите PawnIO";
         _loading = false;
     }
 
@@ -48,5 +49,11 @@ public partial class SettingsPage : Page
 
     private void OnOpenData(object sender, RoutedEventArgs e) => Shell.OpenUrl(AppPaths.DataDir);
     private void OnOpenLog(object sender, RoutedEventArgs e) => Shell.OpenUrl(AppPaths.LogFile);
-    private void OnOpenPawnIo(object sender, RoutedEventArgs e) => Shell.OpenUrl("https://pawnio.eu/");
+    private void OnOpenPawnIo(object sender, RoutedEventArgs e) => Shell.OpenUrl(PawnIoInstaller.Site);
+
+    private async void OnInstallPawnIo(object sender, RoutedEventArgs e)
+    {
+        var ok = await PawnIoInstaller.DownloadAndRunAsync(new Progress<string>(m => SensorStatus.Text = m));
+        if (ok) SensorStatus.Text = "PawnIO установлен — перезапустите PC Doctor";
+    }
 }

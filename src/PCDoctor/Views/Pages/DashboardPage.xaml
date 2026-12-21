@@ -36,7 +36,13 @@
             </Border>
 
             <ui:InfoBar Title="Температура процессора недоступна" IsOpen="{Binding CpuSensorMissing}" Severity="Warning" IsClosable="True" Margin="0,0,12,12"
-                        Message="Для чтения датчиков Intel/AMD нужен бесплатный драйвер PawnIO (pawnio.eu). Установите его и перезапустите PC Doctor — без него оценка охлаждения CPU невозможна." />
+                        Message="Для чтения датчиков Intel/AMD нужен бесплатный подписанный драйвер PawnIO (pawnio.eu). Установите его и перезапустите PC Doctor — без него оценка охлаждения CPU невозможна." />
+            <StackPanel Orientation="Horizontal" Margin="0,0,12,12" Visibility="{Binding CpuSensorMissing, Converter={StaticResource BoolToVis}}">
+                <ui:Button Appearance="Primary" Content="Установить PawnIO" Command="{Binding InstallPawnIoCommand}">
+                    <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowDownload24" /></ui:Button.Icon>
+                </ui:Button>
+                <TextBlock Style="{StaticResource Caption}" Margin="12,0,0,0" VerticalAlignment="Center" Text="{Binding PawnIoStatus}" />
+            </StackPanel>
 
             <TextBlock Style="{StaticResource SectionTitle}" Text="Датчики" Margin="0,4,0,8" />
             <WrapPanel>

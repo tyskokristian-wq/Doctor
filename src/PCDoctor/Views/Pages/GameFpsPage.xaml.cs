@@ -35,7 +35,7 @@ public partial class GameFpsPage : Page
             ShowCaptures();
             if (!string.IsNullOrEmpty(AppSettings.Current.LastGameProcess)) ProcessBox.Text = AppSettings.Current.LastGameProcess;
             StatusText.Text = PresentMonCapture.FindExe() == null
-                ? "PresentMon будет скачан автоматически при первом замере (~1 МБ, github.com/GameTechDev/PresentMon)."
+                ? "PresentMon будет скачан автоматически при первом замере (несколько МБ, официальный github.com/GameTechDev/PresentMon)."
                 : "Запустите игру, выберите её процесс и нажмите «Начать замер», затем переключитесь в игру.";
         };
     }

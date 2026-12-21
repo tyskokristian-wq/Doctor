@@ -62,10 +62,29 @@ public static class PresentMonCapture
         var csv = Path.Combine(Path.GetTempPath(), $"pcdoctor-pm-{Guid.NewGuid():N}.csv");
         var args = $"--process_name \"{processName}\" --output_file \"{csv}\" --timed {seconds} --terminate_after_timed " +
                    "--session_name PCDoctor --stop_existing_session";
-        var result = await Shell.RunAsync(exe, args, (seconds + 30) * 1000);
-        ct.ThrowIfCancellationRequested();
+        var psi = new System.Diagnostics.ProcessStartInfo(exe, args)
+        {
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true,
+        };
+        string err;
+        using (var p = System.Diagnostics.Process.Start(psi) ?? throw new InvalidOperationException("Не удалось запустить PresentMon"))
+        {
+            var errTask = p.StandardError.ReadToEndAsync();
+            _ = p.StandardOutput.ReadToEndAsync();
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(seconds + 30));
+            try { await p.WaitForExitAsync(timeout.Token); }
+            catch (OperationCanceledException)
+            {
+                try { p.Kill(true); } catch { }
+                try { File.Delete(csv); } catch { }
+                ct.ThrowIfCancellationRequested();
+                throw new TimeoutException("PresentMon не завершился вовремя.");
+            }
+            err = await errTask;
+        }
         if (!File.Exists(csv))
-            throw new InvalidOperationException("PresentMon не записал данные. Убедитесь, что игра запущена и имя процесса указано верно (например, cs2.exe). " + result.Error.Trim());
+            throw new InvalidOperationException("PresentMon не записал данные. Убедитесь, что игра запущена и имя процесса указано верно (например, cs2.exe). " + err.Trim());
         try
         {
             var frameTimes = ParseCsv(csv);

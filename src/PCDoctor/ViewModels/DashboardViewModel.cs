@@ -2,6 +2,8 @@ using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using PCDoctor.Core.Services;
 using PCDoctor.Core.Hardware;
 using PCDoctor.Helpers;
 
@@ -41,6 +43,15 @@ public sealed partial class DashboardViewModel : ObservableObject
 
     public ObservableCollection<string> Hints { get; } = new();
 
+    [ObservableProperty] private string _pawnIoStatus = "";
+
+    [RelayCommand]
+    private async Task InstallPawnIo()
+    {
+        var ok = await PawnIoInstaller.DownloadAndRunAsync(new Progress<string>(m => PawnIoStatus = m));
+        PawnIoStatus = ok ? "PawnIO установлен. Перезапустите PC Doctor, чтобы включить датчики процессора." : PawnIoStatus;
+    }
+
     private DashboardViewModel()
     {
         HardwareMonitor.Instance.Updated += OnSensors;
@@ -54,13 +65,13 @@ public sealed partial class DashboardViewModel : ObservableObject
         CpuName = $"{s.CpuName}";
         GpuName = $"{s.GpuName}" + (s.GpuVramGb > 0 ? $" · {s.GpuVramGb:0.#} ГБ" : "");
         var speed = s.RamConfiguredSpeed > 0 ? s.RamConfiguredSpeed : s.RamRatedSpeed;
-        RamText = $"{s.RamTotalGb:0.#} ГБ · {s.RamModules.Count} мод. · {speed} МГц" +
+        RamText = $"{s.RamTotalGb:0.#} ГБ · {s.RamModules.Count} мод." + (speed > 0 ? $" · {speed} МГц" : "") +
                   (s.RamRatedSpeed > s.RamConfiguredSpeed && s.RamConfiguredSpeed > 0 ? $" (паспорт {s.RamRatedSpeed})" : "");
         OsText = $"{s.OsName} {s.OsDisplayVersion} (сборка {s.OsBuild})";
         BoardText = string.IsNullOrWhiteSpace(s.Motherboard) ? "—" : $"{s.Motherboard} · BIOS {s.BiosVersion}";
         DiskText = string.Join("\n", s.Disks.Select(d => $"{d.Model} · {d.MediaType} · {d.SizeGb:0} ГБ" +
                                                          (d.DriveLetters.Count > 0 ? $" ({string.Join(", ", d.DriveLetters)})" : "")));
-        DisplayText = string.IsNullOrEmpty(s.DisplayResolution) ? "—" : $"{s.DisplayResolution} @ {s.RefreshRate} Гц";
+        DisplayText = string.IsNullOrEmpty(s.DisplayResolution) ? "—" : s.DisplayResolution + (s.RefreshRate > 1 ? $" @ {s.RefreshRate} Гц" : "");
         PowerPlan = s.ActivePowerPlan;
 
         Hints.Clear();
@@ -70,9 +81,9 @@ public sealed partial class DashboardViewModel : ObservableObject
             Hints.Add($"Память работает на {s.RamConfiguredSpeed} МГц вместо {s.RamRatedSpeed} — включите XMP в BIOS.");
         if (s.SystemDisk?.MediaType == "HDD")
             Hints.Add("Windows установлена на HDD — переход на SSD сильно уменьшит загрузки и фризы.");
-        if (s.GpuDriverDate is { } d && (DateTime.Now - d).TotalDays > 180)
+        if (s.IsDiscreteGpu && s.GpuDriverDate is { } d && (DateTime.Now - d).TotalDays > 180)
             Hints.Add($"Драйвер видеокарты от {d:dd.MM.yyyy} — пора обновить.");
-        if (s.RefreshRate > 0 && s.RefreshRate < 60)
+        if (s.RefreshRate > 1 && s.RefreshRate < 60)
             Hints.Add($"Частота обновления монитора {s.RefreshRate} Гц — проверьте настройки дисплея.");
         if (s.SystemDriveFreePercent() < 10)
             Hints.Add("На системном диске меньше 10% свободного места.");
