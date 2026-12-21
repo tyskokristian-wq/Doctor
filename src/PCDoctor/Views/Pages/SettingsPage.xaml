@@ -1,0 +1,66 @@
+<Page x:Class="PCDoctor.Views.Pages.SettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Title="Настройки">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,12,24">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Настройки" />
+            <TextBlock Style="{StaticResource PageSubtitle}" Text="Оформление, длительность тестов и служебные функции." />
+
+            <ui:CardControl Margin="0,0,0,6" Header="Тема оформления">
+                <ui:CardControl.Icon><ui:SymbolIcon Symbol="Window24" /></ui:CardControl.Icon>
+                <ComboBox x:Name="ThemeBox" Width="200" SelectionChanged="OnThemeChanged">
+                    <ComboBoxItem Content="Как в системе" Tag="System" />
+                    <ComboBoxItem Content="Тёмная" Tag="Dark" />
+                    <ComboBoxItem Content="Светлая" Tag="Light" />
+                </ComboBox>
+            </ui:CardControl>
+
+            <ui:CardControl Margin="0,0,0,6" Header="Длительность тестов">
+                <ui:CardControl.Icon><ui:SymbolIcon Symbol="Timer24" /></ui:CardControl.Icon>
+                <ComboBox x:Name="PresetBox" Width="200" SelectionChanged="OnPresetChanged">
+                    <ComboBoxItem Content="Быстрый" />
+                    <ComboBoxItem Content="Стандартный" />
+                    <ComboBoxItem Content="Тщательный" />
+                </ComboBox>
+            </ui:CardControl>
+
+            <ui:CardControl Margin="0,0,0,6" Header="PresentMon (замер FPS в играх)">
+                <ui:CardControl.Icon><ui:SymbolIcon Symbol="Games24" /></ui:CardControl.Icon>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="PresentMonPath" VerticalAlignment="Center" Margin="0,0,12,0" MaxWidth="360" TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <ui:Button Content="Указать exe…" Click="OnPickPresentMon" />
+                </StackPanel>
+            </ui:CardControl>
+
+            <ui:CardControl Margin="0,0,0,6" Header="Папка данных и журнал">
+                <ui:CardControl.Icon><ui:SymbolIcon Symbol="Folder24" /></ui:CardControl.Icon>
+                <StackPanel Orientation="Horizontal">
+                    <ui:Button Content="Открыть папку" Click="OnOpenData" Margin="0,0,8,0" />
+                    <ui:Button Content="Открыть журнал" Click="OnOpenLog" />
+                </StackPanel>
+            </ui:CardControl>
+
+            <ui:CardControl Margin="0,0,0,6" Header="Датчики процессора (PawnIO)">
+                <ui:CardControl.Icon><ui:SymbolIcon Symbol="Temperature24" /></ui:CardControl.Icon>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="SensorStatus" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <ui:Button Content="pawnio.eu" Click="OnOpenPawnIo" />
+                </StackPanel>
+            </ui:CardControl>
+
+            <TextBlock Style="{StaticResource SectionTitle}" Text="О программе" />
+            <ui:Card Padding="16">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Body}" FontWeight="SemiBold" Text="PC Doctor 1.0" />
+                    <TextBlock Style="{StaticResource Caption}" FontSize="13" Margin="0,4,0,0"
+                               Text="Диагностика, оценка охлаждения и оптимизация Windows 10/11 для игр. Датчики — LibreHardwareMonitor, замер FPS в играх — Intel PresentMon, интерфейс — WPF UI." />
+                    <TextBlock Style="{StaticResource Caption}" FontSize="13" Margin="0,8,0,0"
+                               Text="Все изменения системы сохраняются в резервную копию и откатываются на странице «Оптимизация»." />
+                </StackPanel>
+            </ui:Card>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

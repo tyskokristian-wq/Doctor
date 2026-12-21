@@ -1,0 +1,74 @@
+<Page x:Class="PCDoctor.Views.Pages.ResultsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      x:Name="Root"
+      Title="Результаты">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,12,24">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Результаты" />
+            <TextBlock Style="{StaticResource PageSubtitle}" Text="{Binding Header}" />
+
+            <ui:InfoBar Title="Нет данных" Severity="Informational" IsClosable="False" Margin="0,0,0,12"
+                        IsOpen="{Binding HasData, Converter={StaticResource InvBool}}"
+                        Message="Запустите «Полную диагностику», чтобы получить сравнение FPS и температур до и после оптимизации." />
+
+            <StackPanel Visibility="{Binding HasData, Converter={StaticResource BoolToVis}}">
+                <WrapPanel>
+                    <Border Style="{StaticResource Tile}" Width="220">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Caption}" Text="FPS ДО" />
+                            <TextBlock Style="{StaticResource BigValue}" FontSize="36" Text="{Binding FpsBefore}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" Width="220">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Caption}" Text="FPS ПОСЛЕ" />
+                            <TextBlock Style="{StaticResource BigValue}" FontSize="36" Text="{Binding FpsAfter}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" Width="220">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Caption}" Text="ПРИРОСТ" />
+                            <TextBlock Style="{StaticResource BigValue}" FontSize="36" Text="{Binding FpsDelta}"
+                                       Foreground="{Binding FpsDeltaValue, Converter={StaticResource DeltaBrush}}" />
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+                <ui:InfoBar Title="Итог" Severity="Success" IsClosable="False" Message="{Binding Verdict}" Margin="0,0,12,12"
+                            IsOpen="{Binding Verdict, Converter={StaticResource NotEmpty}}" />
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <ui:Button Appearance="Primary" Content="Сохранить отчёт (HTML)" Command="{Binding ExportReportCommand}">
+                        <ui:Button.Icon><ui:SymbolIcon Symbol="DocumentArrowRight24" /></ui:Button.Icon>
+                    </ui:Button>
+                    <ui:Button Margin="8,0,0,0" Content="Папка отчётов" Command="{Binding OpenFolderCommand}" />
+                </StackPanel>
+
+                <ContentPresenter Content="{Binding Rows}" ContentTemplate="{StaticResource ComparisonTable}" Margin="0,0,12,0" />
+
+                <TextBlock Style="{StaticResource SectionTitle}" Text="Время кадра (frametime) по сценам" />
+                <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,8" Text="Чем ниже и ровнее линия — тем плавнее картинка. Пики — микрофризы." />
+                <StackPanel x:Name="Charts" />
+            </StackPanel>
+
+            <TextBlock Style="{StaticResource SectionTitle}" Text="История" />
+            <ItemsControl ItemsSource="{Binding History}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ui:CardAction Margin="0,0,0,6" Command="{Binding DataContext.OpenSessionCommand, ElementName=Root}" CommandParameter="{Binding}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Body}" FontWeight="SemiBold" Text="{Binding Started, StringFormat='Сессия {0:dd.MM.yyyy HH:mm}'}" />
+                                <TextBlock Style="{StaticResource Caption}">
+                                    <Run Text="До:" /> <Run Text="{Binding Before.Bench.AvgFps, StringFormat='{}{0:0} FPS', Mode=OneWay}" />
+                                    <Run Text=" · После:" /> <Run Text="{Binding After.Bench.AvgFps, StringFormat='{}{0:0} FPS', Mode=OneWay}" />
+                                    <Run Text=" · Компонентов:" /> <Run Text="{Binding Components.Count, Mode=OneWay}" />
+                                </TextBlock>
+                            </StackPanel>
+                        </ui:CardAction>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

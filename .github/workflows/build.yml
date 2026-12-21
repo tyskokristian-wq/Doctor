@@ -1,0 +1,72 @@
+name: Build & self-test (Windows)
+
+on:
+  push:
+    branches: [ main, 'claude/**' ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish single-file exe
+        run: >
+          dotnet publish src/PCDoctor/PCDoctor.csproj -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
+
+      - name: Self-test (UI, sensors, tweaks read-only, benchmarks)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath publish\PCDoctor.exe -ArgumentList '--selftest','--out',"$PWD\selftest.txt" -Wait -PassThru
+          Get-Content selftest.txt
+          if ($p.ExitCode -ne 0) { Write-Error "Self-test failures: $($p.ExitCode)"; exit 1 }
+
+      - name: Software OpenGL (Mesa llvmpipe) for 3D benchmark test
+        shell: pwsh
+        run: |
+          $rel = Invoke-RestMethod -Uri https://api.github.com/repos/pal1000/mesa-dist-win/releases/latest -Headers @{ 'User-Agent' = 'ci' }
+          $asset = $rel.assets | Where-Object { $_.name -like '*release-msvc.7z' } | Select-Object -First 1
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile mesa.7z
+          7z x mesa.7z -omesa -y | Out-Null
+          New-Item -ItemType Directory -Force gpu | Out-Null
+          Copy-Item publish\PCDoctor.exe gpu\
+          Copy-Item mesa\x64\*.dll gpu\
+
+      - name: Self-test with 3D benchmark
+        shell: pwsh
+        env:
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          $p = Start-Process -FilePath gpu\PCDoctor.exe -ArgumentList '--selftest','--gpu','--out',"$PWD\selftest-gpu.txt" -Wait -PassThru
+          Get-Content selftest-gpu.txt
+          if ($p.ExitCode -ne 0) { Write-Error "GPU self-test failures: $($p.ExitCode)"; exit 1 }
+
+      - name: Collect screenshots
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force shots | Out-Null
+          if (Test-Path C:\ProgramData\PCDoctor\selftest-shots) { Copy-Item C:\ProgramData\PCDoctor\selftest-shots\* shots\ }
+          if (Test-Path C:\ProgramData\PCDoctor\pcdoctor.log) { Copy-Item C:\ProgramData\PCDoctor\pcdoctor.log shots\ }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selftest-report
+          path: |
+            selftest*.txt
+            shots/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PCDoctor-win-x64
+          path: publish/PCDoctor.exe
